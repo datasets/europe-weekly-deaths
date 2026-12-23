@@ -1,0 +1,13 @@
+{
+  "retrieved": "2026-12-23",
+  "userAgent": "datahub-commons-refresh/1.0 (+https://github.com/datasets)",
+  "files": [
+    {
+      "name": "demo_r_mwk_05.json",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_mwk_05?format=JSON&lang=en&sex=T&age=TOTAL&age=Y65-69&age=Y70-74&age=Y75-79&age=Y80-84&age=Y85-89&age=Y_GE90&age=UNK&geo=EU27_2020&geo=BE&geo=BG&geo=CZ&geo=DK&geo=DE&geo=EE&geo=IE&geo=EL&geo=ES&geo=FR&geo=HR&geo=IT&geo=CY&geo=LV&geo=LT&geo=LU&geo=HU&geo=MT&geo=NL&geo=AT&geo=PL&geo=PT&geo=RO&geo=SI&geo=SK&geo=FI&geo=SE&geo=NO&geo=CH&geo=LI&geo=IS&geo=RS&geo=TR&geo=ME&geo=MK&geo=AL&geo=BA&geo=UA&geo=MD&geo=GE",
+      "bytes": 4613613,
+      "updatedByEurostat": "2026-12-16T23:00:00+0100",
+      "sha256": "60c2159eb7a982219b5440a6ecb53037e792fc168cd7b022625e269190a5165f"
+    }
+  ]
+}

@@ -1,0 +1,947 @@
+{
+  "name": "europe-weekly-deaths",
+  "title": "Weekly Deaths by Country in Europe",
+  "description": "How many people died each week in 35 European countries, from any cause, by broad age group, since 2000 where available. In late June 2026 weekly deaths in the EU jumped by a fifth to about 102,000.",
+  "keywords": [
+    "weekly deaths by country",
+    "deaths per week europe",
+    "weekly mortality data",
+    "deaths by week",
+    "covid deaths europe weekly",
+    "heatwave deaths europe",
+    "deaths by age group",
+    "eurostat weekly deaths"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/",
+      "title": "DataHub's compilation and documentation only; Eurostat's figures remain under Eurostat's own reuse policy"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, deaths by week, sex and 5-year age group (demo_r_mwk_05)",
+      "path": "https://ec.europa.eu/eurostat/databrowser/view/demo_r_mwk_05/default/table?lang=en"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "quarterly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 270,
+    "gate": {
+      "minRows": 613,
+      "key": "week_start",
+      "maxKeyLoss": 0,
+      "dateField": "week_start",
+      "resources": {
+        "countries": {
+          "minRows": 41005,
+          "key": [
+            "country_code",
+            "week_start"
+          ],
+          "maxKeyLoss": 0.005,
+          "dateField": "week_start"
+        },
+        "summary": {
+          "minRows": 35,
+          "key": [
+            "country_code"
+          ],
+          "maxKeyLoss": 0,
+          "dateField": "latest_week"
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/european-union.csv",
+      "name": "european-union",
+      "title": "Deaths in the EU by week",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "week_start",
+            "type": "date",
+            "description": "Monday the week starts on.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year the week belongs to under the ISO calendar. It can differ from the year of week_start: the week of 30 December 2019 is week 1 of 2020.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "week",
+            "type": "integer",
+            "description": "ISO week number, 1 to 53. In this data 2004, 2009, 2015 and 2020 have a week 53.",
+            "constraints": {
+              "required": true,
+              "minimum": 1,
+              "maximum": 53
+            }
+          },
+          {
+            "name": "deaths",
+            "type": "integer",
+            "description": "Deaths in the 27 current EU countries added up, all ages, any cause.",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "deaths_eurostat_total",
+            "type": "integer",
+            "description": "Eurostat's own EU total. Not always updated when a country's figures are, so it can differ by up to 4%.",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "average_2015_to_2019",
+            "type": "integer",
+            "description": "Average deaths in the same week of 2015 to 2019, for weeks from 2020 on. Week 53 is compared with week 52. Not adjusted for a growing or ageing population. Worked out by DataHub. Blank for earlier weeks."
+          },
+          {
+            "name": "eurostat_flag",
+            "type": "string",
+            "description": "Eurostat's own flag for the figure: provisional, estimated, break in series, or none. This is the flag on Eurostat's EU total.",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "none",
+                "provisional",
+                "estimated",
+                "break in series"
+              ]
+            }
+          },
+          {
+            "name": "caution",
+            "type": "string",
+            "description": "Blank for most weeks. newest weeks: one of the latest eight weeks, which may still rise. too low or too high: far out of line with the weeks around it, so probably incomplete or wrong. Worked out by DataHub. An EU week is marked when doubtful countries move it by more than 0.5%.",
+            "constraints": {
+              "enum": [
+                "newest weeks",
+                "too low",
+                "too high"
+              ]
+            }
+          }
+        ],
+        "primaryKey": [
+          "week_start"
+        ]
+      }
+    },
+    {
+      "path": "data/countries.csv",
+      "name": "countries",
+      "title": "Deaths by country and week",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Eurostat's two-letter country code. Greece is EL.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "week_start",
+            "type": "date",
+            "description": "Monday the week starts on.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year the week belongs to under the ISO calendar. It can differ from the year of week_start: the week of 30 December 2019 is week 1 of 2020.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "week",
+            "type": "integer",
+            "description": "ISO week number, 1 to 53. In this data 2004, 2009, 2015 and 2020 have a week 53.",
+            "constraints": {
+              "required": true,
+              "minimum": 1,
+              "maximum": 53
+            }
+          },
+          {
+            "name": "deaths",
+            "type": "integer",
+            "description": "Deaths of people who lived in the country, all ages, any cause.",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "under_65",
+            "type": "integer",
+            "description": "Deaths of people under 65. Worked out by taking the other groups from the total. Blank for Ireland, which gives no ages.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "age_65_to_84",
+            "type": "integer",
+            "description": "Deaths of people aged 65 to 84.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "age_85_and_over",
+            "type": "integer",
+            "description": "Deaths of people aged 85 and over.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "age_unknown",
+            "type": "integer",
+            "description": "Deaths where the age isn't known.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "average_2015_to_2019",
+            "type": "integer",
+            "description": "Average deaths in the same week of 2015 to 2019, for weeks from 2020 on. Week 53 is compared with week 52. Not adjusted for a growing or ageing population. Worked out by DataHub. Blank for earlier weeks."
+          },
+          {
+            "name": "eurostat_flag",
+            "type": "string",
+            "description": "Eurostat's own flag for the figure: provisional, estimated, break in series, or none.",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "none",
+                "provisional",
+                "estimated",
+                "break in series"
+              ]
+            }
+          },
+          {
+            "name": "caution",
+            "type": "string",
+            "description": "Blank for most weeks. newest weeks: one of the latest eight weeks, which may still rise. too low or too high: far out of line with the weeks around it, so probably incomplete or wrong. Worked out by DataHub.",
+            "constraints": {
+              "enum": [
+                "newest weeks",
+                "too low",
+                "too high"
+              ]
+            }
+          }
+        ],
+        "primaryKey": [
+          "country_code",
+          "week_start"
+        ]
+      }
+    },
+    {
+      "path": "data/summary.csv",
+      "name": "summary",
+      "title": "First, latest and highest week for each country",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Eurostat's two-letter country code. Greece is EL.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "eu_member",
+            "type": "string",
+            "description": "yes if the country is in the EU.",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "yes",
+                "no"
+              ]
+            }
+          },
+          {
+            "name": "first_week",
+            "type": "date",
+            "description": "Monday of the first week with a figure.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "latest_week",
+            "type": "date",
+            "description": "Monday of the latest week without a caution.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "latest_deaths",
+            "type": "integer",
+            "description": "Deaths in that week.",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "highest_week",
+            "type": "date",
+            "description": "Monday of the week with the most deaths, leaving out weeks with a caution.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "highest_deaths",
+            "type": "integer",
+            "description": "Deaths in that week.",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "pandemic_peak_week",
+            "type": "date",
+            "description": "Monday of the week from March 2020 to December 2021 when deaths were highest compared with the 2015 to 2019 average for that week.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "pandemic_peak_deaths",
+            "type": "integer",
+            "description": "Deaths in that week.",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "pandemic_peak_average_2015_to_2019",
+            "type": "integer",
+            "description": "Average deaths in the same week of 2015 to 2019.",
+            "constraints": {
+              "required": true,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "pandemic_peak_times_average",
+            "type": "number",
+            "description": "Deaths in the peak week divided by that average: 2 means twice as many.",
+            "constraints": {
+              "required": true
+            }
+          }
+        ],
+        "primaryKey": [
+          "country_code"
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "june-2026",
+      "title": "Deaths in the EU jumped by a fifth in one week of June 2026, to about 102,000",
+      "description": "Deaths each week in the 27 EU countries: 2026 up to the week of 27 July, 2022, and the average of 2015 to 2019. In the week of 22 June 2026, during a heatwave, deaths rose from about 85,000 to 102,000, as many as in the worst week of July 2022. The axis starts at 70,000.",
+      "resources": [
+        "european-union"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 360,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.week)",
+            "as": "wk"
+          },
+          {
+            "calculate": "toNumber(datum.deaths) / 1000",
+            "as": "th"
+          },
+          {
+            "calculate": "toNumber(datum.average_2015_to_2019) / 1000",
+            "as": "av"
+          },
+          {
+            "calculate": "utc(2026, 0, 5 + 7 * (datum.wk - 2))",
+            "as": "d"
+          },
+          {
+            "filter": "(datum.yr === 2022 || datum.yr === 2026) && datum.wk <= 52"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 2022"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "color": "#b6bcc6",
+              "strokeWidth": 2,
+              "strokeDash": [
+                5,
+                3
+              ]
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "scale": {
+                  "type": "utc"
+                },
+                "title": null,
+                "axis": {
+                  "grid": false,
+                  "ticks": false,
+                  "domainColor": "#d1d5db",
+                  "format": "%b",
+                  "tickCount": "month",
+                  "labelFlush": false
+                }
+              },
+              "y": {
+                "field": "av",
+                "type": "quantitative",
+                "title": "Deaths a week in the EU, thousands",
+                "scale": {
+                  "domain": [
+                    70,
+                    125
+                  ],
+                  "nice": false
+                },
+                "axis": {
+                  "tickCount": 6
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "wk",
+                  "type": "quantitative",
+                  "title": "Week number"
+                },
+                {
+                  "field": "av",
+                  "type": "quantitative",
+                  "title": "Deaths, thousands",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 2022 && !datum.caution"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "color": "#8b929d",
+              "strokeWidth": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "scale": {
+                  "type": "utc"
+                },
+                "title": null,
+                "axis": {
+                  "grid": false,
+                  "ticks": false,
+                  "domainColor": "#d1d5db",
+                  "format": "%b",
+                  "tickCount": "month",
+                  "labelFlush": false
+                }
+              },
+              "y": {
+                "field": "th",
+                "type": "quantitative",
+                "title": "Deaths a week in the EU, thousands",
+                "scale": {
+                  "domain": [
+                    70,
+                    125
+                  ],
+                  "nice": false
+                },
+                "axis": {
+                  "tickCount": 6
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "wk",
+                  "type": "quantitative",
+                  "title": "Week number"
+                },
+                {
+                  "field": "th",
+                  "type": "quantitative",
+                  "title": "Deaths, thousands",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 2026 && !datum.caution"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "color": "#2563eb",
+              "strokeWidth": 3
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "scale": {
+                  "type": "utc"
+                },
+                "title": null,
+                "axis": {
+                  "grid": false,
+                  "ticks": false,
+                  "domainColor": "#d1d5db",
+                  "format": "%b",
+                  "tickCount": "month",
+                  "labelFlush": false
+                }
+              },
+              "y": {
+                "field": "th",
+                "type": "quantitative",
+                "title": "Deaths a week in the EU, thousands",
+                "scale": {
+                  "domain": [
+                    70,
+                    125
+                  ],
+                  "nice": false
+                },
+                "axis": {
+                  "tickCount": 6
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "wk",
+                  "type": "quantitative",
+                  "title": "Week number"
+                },
+                {
+                  "field": "th",
+                  "type": "quantitative",
+                  "title": "Deaths, thousands",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 2026 && datum.wk === 26"
+              }
+            ],
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 70,
+              "color": "#2563eb",
+              "opacity": 1
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "scale": {
+                  "type": "utc"
+                },
+                "title": null,
+                "axis": {
+                  "grid": false,
+                  "ticks": false,
+                  "domainColor": "#d1d5db",
+                  "format": "%b",
+                  "tickCount": "month",
+                  "labelFlush": false
+                }
+              },
+              "y": {
+                "field": "th",
+                "type": "quantitative",
+                "title": "Deaths a week in the EU, thousands",
+                "scale": {
+                  "domain": [
+                    70,
+                    125
+                  ],
+                  "nice": false
+                },
+                "axis": {
+                  "tickCount": 6
+                }
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 2026 && datum.wk === 26"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "center",
+              "dx": 0,
+              "dy": -28,
+              "fontSize": 13,
+              "color": "#2563eb",
+              "text": [
+                "2026: 102,000 in the",
+                "week of 22 June"
+              ],
+              "fontWeight": 600
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "scale": {
+                  "type": "utc"
+                },
+                "title": null,
+                "axis": {
+                  "grid": false,
+                  "ticks": false,
+                  "domainColor": "#d1d5db",
+                  "format": "%b",
+                  "tickCount": "month",
+                  "labelFlush": false
+                }
+              },
+              "y": {
+                "field": "th",
+                "type": "quantitative",
+                "title": "Deaths a week in the EU, thousands",
+                "scale": {
+                  "domain": [
+                    70,
+                    125
+                  ],
+                  "nice": false
+                },
+                "axis": {
+                  "tickCount": 6
+                }
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 2022 && datum.wk === 42"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "center",
+              "dx": 0,
+              "dy": -14,
+              "fontSize": 13,
+              "color": "#6b7280",
+              "text": "2022"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "scale": {
+                  "type": "utc"
+                },
+                "title": null,
+                "axis": {
+                  "grid": false,
+                  "ticks": false,
+                  "domainColor": "#d1d5db",
+                  "format": "%b",
+                  "tickCount": "month",
+                  "labelFlush": false
+                }
+              },
+              "y": {
+                "field": "th",
+                "type": "quantitative",
+                "title": "Deaths a week in the EU, thousands",
+                "scale": {
+                  "domain": [
+                    70,
+                    125
+                  ],
+                  "nice": false
+                },
+                "axis": {
+                  "tickCount": 6
+                }
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 2022 && datum.wk === 37"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "center",
+              "dx": 0,
+              "dy": 22,
+              "fontSize": 13,
+              "color": "#6b7280",
+              "text": "Average of 2015–2019"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "scale": {
+                  "type": "utc"
+                },
+                "title": null,
+                "axis": {
+                  "grid": false,
+                  "ticks": false,
+                  "domainColor": "#d1d5db",
+                  "format": "%b",
+                  "tickCount": "month",
+                  "labelFlush": false
+                }
+              },
+              "y": {
+                "field": "av",
+                "type": "quantitative",
+                "title": "Deaths a week in the EU, thousands",
+                "scale": {
+                  "domain": [
+                    70,
+                    125
+                  ],
+                  "nice": false
+                },
+                "axis": {
+                  "tickCount": 6
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "pandemic-peak",
+      "title": "Deaths in Spain reached 2.6 times the usual level in its worst week of the pandemic. Denmark peaked at 1.2 times",
+      "description": "Each country's highest week from March 2020 to December 2021, compared with the average for the same week of 2015 to 2019 (1 means the same). The average isn't adjusted for a growing or ageing population. Left out: Iceland and Liechtenstein, which are very small, and Albania and Georgia, whose figures stop early.",
+      "resources": [
+        "summary"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": {
+          "step": 19
+        },
+        "transform": [
+          {
+            "calculate": "toNumber(datum.pandemic_peak_times_average)",
+            "as": "r"
+          },
+          {
+            "calculate": "toNumber(datum.pandemic_peak_deaths)",
+            "as": "n"
+          },
+          {
+            "calculate": "toNumber(datum.pandemic_peak_average_2015_to_2019)",
+            "as": "u"
+          },
+          {
+            "filter": "indexof(['LI', 'IS', 'AL', 'GE'], datum.country_code) < 0"
+          },
+          {
+            "calculate": "format(datum.r, '.1f')",
+            "as": "lab"
+          },
+          {
+            "calculate": "isDate(datum.pandemic_peak_week) ? datum.pandemic_peak_week : toDate(datum.pandemic_peak_week)",
+            "as": "w"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "country",
+            "type": "nominal",
+            "title": null,
+            "sort": {
+              "field": "r",
+              "op": "max",
+              "order": "descending"
+            },
+            "axis": {
+              "ticks": false,
+              "domain": false,
+              "labelPadding": 6,
+              "labelLimit": 190
+            }
+          },
+          "x": {
+            "field": "r",
+            "type": "quantitative",
+            "title": "Deaths in the worst week, as a multiple of the 2015–2019 average for that week",
+            "scale": {
+              "domain": [
+                0,
+                2.8
+              ],
+              "nice": false
+            },
+            "axis": {
+              "tickCount": 6,
+              "format": ".1f"
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": "datum.country_code === 'ES' || datum.country_code === 'DK'",
+                  "value": "#2563eb"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "title": "Country"
+                },
+                {
+                  "field": "w",
+                  "type": "temporal",
+                  "title": "Week starting",
+                  "format": "%-d %B %Y"
+                },
+                {
+                  "field": "n",
+                  "type": "quantitative",
+                  "title": "Deaths",
+                  "format": ","
+                },
+                {
+                  "field": "u",
+                  "type": "quantitative",
+                  "title": "Average, 2015–2019",
+                  "format": ","
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 4,
+              "fontSize": 12,
+              "color": "#374151"
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
