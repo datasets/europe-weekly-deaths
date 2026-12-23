@@ -133,7 +133,7 @@
           {
             "name": "caution",
             "type": "string",
-            "description": "Blank for most weeks. newest weeks: one of the latest eight weeks, which may still rise. too low or too high: far out of line with the weeks around it, so probably incomplete or wrong. Worked out by DataHub. An EU week is marked when doubtful countries move it by more than 0.5%.",
+            "description": "Blank for most weeks. newest weeks: one of the latest eight weeks, which may still rise. too low or too high: far out of line with the weeks around it, so it looks incomplete or wrong. Weeks in countries with fewer than about 100 deaths a week aren't tested. Worked out by DataHub. An EU week is marked when doubtful countries move it by more than 0.5%.",
             "constraints": {
               "enum": [
                 "newest weeks",
@@ -262,7 +262,7 @@
           {
             "name": "caution",
             "type": "string",
-            "description": "Blank for most weeks. newest weeks: one of the latest eight weeks, which may still rise. too low or too high: far out of line with the weeks around it, so probably incomplete or wrong. Worked out by DataHub.",
+            "description": "Blank for most weeks. newest weeks: one of the latest eight weeks, which may still rise. too low or too high: far out of line with the weeks around it, so it looks incomplete or wrong. Weeks in countries with fewer than about 100 deaths a week aren't tested. Worked out by DataHub.",
             "constraints": {
               "enum": [
                 "newest weeks",
@@ -817,8 +817,8 @@
     },
     {
       "name": "pandemic-peak",
-      "title": "Deaths in Spain reached 2.6 times the usual level in its worst week of the pandemic. Denmark peaked at 1.2 times",
-      "description": "Each country's highest week from March 2020 to December 2021, compared with the average for the same week of 2015 to 2019 (1 means the same). The average isn't adjusted for a growing or ageing population. Left out: Iceland and Liechtenstein, which are very small, and Albania and Georgia, whose figures stop early.",
+      "title": "In 2020–21 weekly deaths peaked at 2.6 times the usual level in Spain and 1.2 times in Denmark",
+      "description": "For each country, the week from March 2020 to December 2021 when deaths were furthest above the average for the same week of 2015 to 2019 (1 means the same). The average isn't adjusted for a growing or ageing population. Left out: Iceland and Liechtenstein, which are very small, and Albania and Georgia, whose figures stop early.",
       "resources": [
         "summary"
       ],
@@ -873,7 +873,7 @@
           "x": {
             "field": "r",
             "type": "quantitative",
-            "title": "Deaths in the worst week, as a multiple of the 2015–2019 average for that week",
+            "title": "Deaths that week, as a multiple of the 2015–2019 average",
             "scale": {
               "domain": [
                 0,
